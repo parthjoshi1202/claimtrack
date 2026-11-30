@@ -6,6 +6,7 @@ variable "alert_email" {
 
 resource "aws_sns_topic" "alerts" {
   name = "claimtrack-alerts"
+  #checkov:skip=CKV_AWS_26:Alert notifications contain non-sensitive alarm metadata; KMS CMK omitted to stay under $20/mo spend cap.
 }
 
 resource "aws_sns_topic_subscription" "email" {
