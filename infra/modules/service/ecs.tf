@@ -120,6 +120,9 @@ resource "aws_ecs_service" "app" {
     container_port   = var.container_port
   }
 
+  deployment_minimum_healthy_percent = 100
+  deployment_maximum_percent         = 200
+
   deployment_circuit_breaker {
     enable   = true
     rollback = true
@@ -127,3 +130,4 @@ resource "aws_ecs_service" "app" {
 
   depends_on = [aws_lb_listener.http]
 }
+

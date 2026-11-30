@@ -49,3 +49,8 @@ variable "aws_region" {
   type        = string
   default     = "us-east-2"
 }
+
+variable "alerts_topic_arn" {
+  description = "SNS topic ARN for CloudWatch alarm and recovery notifications"
+  type        = string
+}
