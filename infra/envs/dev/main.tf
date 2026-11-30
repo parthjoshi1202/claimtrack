@@ -37,6 +37,10 @@ module "network" {
   name   = "claimtrack-dev"
 }
 
+data "aws_sns_topic" "alerts" {
+  name = "claimtrack-alerts"
+}
+
 # 2. Service Module (ECR, ALB, ECS Fargate Task & Service)
 module "service" {
   source                    = "../../modules/service"
@@ -49,6 +53,7 @@ module "service" {
   db_username               = module.database.username
   db_password_parameter_arn = module.database.password_parameter_arn
   aws_region                = "us-east-2"
+  alerts_topic_arn          = data.aws_sns_topic.alerts.arn
 }
 
 # 3. Database Module (Aurora Serverless v2 PostgreSQL)
