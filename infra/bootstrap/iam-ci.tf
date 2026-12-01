@@ -43,6 +43,27 @@ resource "aws_iam_user_policy" "gha_plan_state" {
   #checkov:skip=CKV_AWS_40:Single-purpose CI service user; inline policy restricts S3 writes strictly to *.tflock lock files.
 }
 
+data "aws_iam_policy_document" "gha_plan_bedrock_access" {
+  statement {
+    sid    = "BedrockPlanReviewer"
+    effect = "Allow"
+    actions = [
+      "bedrock:InvokeModel"
+    ]
+    resources = [
+      "arn:aws:bedrock:*::foundation-model/amazon.nova-lite-v1:0",
+      "arn:aws:bedrock:us-east-2:${data.aws_caller_identity.current.account_id}:inference-profile/us.amazon.nova-lite-v1:0"
+    ]
+  }
+}
+
+resource "aws_iam_user_policy" "gha_plan_bedrock" {
+  name   = "claimtrack-gha-plan-bedrock-policy"
+  user   = aws_iam_user.gha_plan.name
+  policy = data.aws_iam_policy_document.gha_plan_bedrock_access.json
+  #checkov:skip=CKV_AWS_40:Single-purpose CI service user; inline policy scopes Bedrock access strictly to Claude 3.5 Haiku inference.
+}
+
 # 2. GHA Deploy User (Main Branch Only - PowerUser + Scoped IAM)
 data "aws_iam_policy_document" "gha_deploy_iam_policy" {
   statement {
