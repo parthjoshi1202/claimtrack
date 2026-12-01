@@ -52,6 +52,11 @@ jobs:
   terraform-plan:
     name: Terraform Format, Validate & Plan
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pull-requests: write
+
     defaults:
       run:
         working-directory: infra/envs/dev
@@ -81,7 +86,51 @@ jobs:
         run: terraform validate
 
       - name: Terraform Plan
-        run: terraform plan -input=false -no-color
+        run: terraform plan -input=false -no-color -out=tfplan
+      
+      - name: Export Terraform Plan Text
+        if: github.event_name == 'pull_request'
+        run: terraform show -no-color tfplan > tfplan.txt
+
+      - name: Run Amazon Bedrock Plan Review
+        if: github.event_name == 'pull_request'
+        working-directory: .
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          BEDROCK_MODEL_ID: us.anthropic.claude-3-5-haiku-20241022-v1:0
+        run: |
+          python3 -m pip install --quiet boto3
+          python3 .github/scripts/review_tf_plan.py infra/envs/dev/tfplan.txt plan_review.md
+
+      - name: Post or Update PR Review Comment
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('plan_review.md', 'utf8');
+            const marker = '### 🤖 Amazon Bedrock Terraform Plan Review';
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find(c => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
 
   checkov:
     name: Checkov Terraform Scan
