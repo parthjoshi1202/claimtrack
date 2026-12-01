@@ -97,7 +97,7 @@ jobs:
         working-directory: .
         env:
           AWS_REGION: ${{ vars.AWS_REGION }}
-          BEDROCK_MODEL_ID: us.anthropic.claude-3-5-haiku-20241022-v1:0
+          BEDROCK_MODEL_ID: us.amazon.nova-lite-v1:0
         run: |
           python3 -m pip install --quiet boto3
           python3 .github/scripts/review_tf_plan.py infra/envs/dev/tfplan.txt plan_review.md

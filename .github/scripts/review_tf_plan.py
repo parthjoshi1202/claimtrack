@@ -5,8 +5,9 @@ from botocore.exceptions import ClientError
 
 MODEL_ID = os.getenv(
     "BEDROCK_MODEL_ID",
-    "us.anthropic.claude-3-5-haiku-20241022-v1:0",
+    "us.amazon.nova-lite-v1:0",
 )
+
 REGION = os.getenv("AWS_REGION", "us-east-2")
 PLAN_PATH = sys.argv[1] if len(sys.argv) > 1 else "tfplan.txt"
 OUTPUT_PATH = sys.argv[2] if len(sys.argv) > 2 else "plan_review.md"
