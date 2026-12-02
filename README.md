@@ -8,7 +8,7 @@ The app is deliberately simple. The point of the project is everything around it
 
 Editable source: [`docs/architecture.drawio`](docs/architecture.drawio) (open in diagrams.net).
 
-**Demo video:** _TODO: add link_
+**Demo video:** [Watch the walkthrough on YouTube](https://youtu.be/VNoUe6sEFIw)
 
 ---
 
