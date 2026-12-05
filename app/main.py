@@ -2,6 +2,7 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
+from sqlalchemy import text
 
 from app.database import engine, Base, get_db
 from app.models import ClaimModel
@@ -29,6 +30,11 @@ class StatusChange(BaseModel):
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+@app.get("/ready")
+def ready(db: Session = Depends(get_db)):
+    db.execute(text("SELECT 1"))
+    return {"status": "ready"}
 
 @app.post("/claims", status_code=201)
 def create_claim(claim: ClaimIn, db: Session = Depends(get_db)):
