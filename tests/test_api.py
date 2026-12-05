@@ -49,3 +49,8 @@ def test_ready_returns_200():
     response = client.get("/ready")
     assert response.status_code == 200
     assert response.json() == {"status": "ready"}
+
+def test_migrate_runs_twice_without_error():
+    from app.migrate import main
+    main()
+    main()

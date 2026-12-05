@@ -1,3 +1,4 @@
+import os
 from typing import Literal
 from fastapi import FastAPI, HTTPException, Depends
 from pydantic import BaseModel, Field
@@ -8,7 +9,11 @@ from app.database import engine, Base, get_db
 from app.models import ClaimModel
 
 # Create DB tables automatically on startup
-Base.metadata.create_all(bind=engine)
+#Base.metadata.create_all(bind=engine)
+# Create DB tables on startup (ECS, docker-compose, tests).
+# On Kubernetes this is turned off and a migration Job creates them once instead.
+if os.getenv("RUN_MIGRATIONS_ON_STARTUP", "true").lower() == "true":
+    Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="ClaimTrack")
 
