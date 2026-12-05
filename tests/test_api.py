@@ -44,3 +44,8 @@ def test_illegal_status_change_returns_400():
     patch_resp = client.patch(f"/claims/{claim_id}/status", json={"status": "approved"})
     assert patch_resp.status_code == 400
     assert "Cannot change status" in patch_resp.json()["detail"]
+
+def test_ready_returns_200():
+    response = client.get("/ready")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready"}
