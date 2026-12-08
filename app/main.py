@@ -15,7 +15,7 @@ from app.models import ClaimModel
 if os.getenv("RUN_MIGRATIONS_ON_STARTUP", "true").lower() == "true":
     Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="ClaimTrack")
+app = FastAPI(title="ClaimTrack", version="0.2.0")
 
 ALLOWED = {
     "submitted": ["in_review"],
