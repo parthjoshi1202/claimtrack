@@ -4,6 +4,7 @@ from fastapi import FastAPI, HTTPException, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from sqlalchemy import text
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from app.database import engine, Base, get_db
 from app.models import ClaimModel
@@ -15,7 +16,8 @@ from app.models import ClaimModel
 if os.getenv("RUN_MIGRATIONS_ON_STARTUP", "true").lower() == "true":
     Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="ClaimTrack", version="0.2.0")
+app = FastAPI(title="ClaimTrack", version="0.3.0")
+Instrumentator(excluded_handlers=["/health", "/ready", "/metrics"]).instrument(app).expose(app, include_in_schema=False)
 
 ALLOWED = {
     "submitted": ["in_review"],

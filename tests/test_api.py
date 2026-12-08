@@ -54,3 +54,9 @@ def test_migrate_runs_twice_without_error():
     from app.migrate import main
     main()
     main()
+
+def test_metrics_endpoint_counts_requests():
+    client.get("/claims/999999")
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert "http_requests_total" in response.text
